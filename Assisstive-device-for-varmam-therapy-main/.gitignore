@@ -49,3 +49,6 @@ venv/
 .venv/
 __pycache__/
 *.pyc
+# Allow trained ML models inside backend/models
+!backend/models/
+!backend/models/**

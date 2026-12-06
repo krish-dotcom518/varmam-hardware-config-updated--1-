@@ -1,0 +1,41 @@
+services:
+
+  ml-service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.ml
+    container_name: varmam-ml
+    ports:
+      - "5001:5001"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: varmam-backend
+    ports:
+      - "5000:5000"
+    environment:
+      ML_SERVICE_URL: http://ml-service:5001
+      DOCKER_ENV: "true"
+      MONGODB_URI: ${MONGODB_URI:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+    depends_on:
+      - ml-service
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        # URL the *browser* uses to reach the backend (not the Docker-internal name)
+        VITE_BACKEND_URL: ${VITE_BACKEND_URL:-http://localhost:5000}
+    container_name: varmam-frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+# NOTE: containers cannot see USB/Bluetooth devices by default, so DOCKER_ENV=true disables hardware
+# auto-connect. For real ESP32 use, run the backend directly on the computer the ESP32 is attached to
+# (Wi-Fi mode can work from a container if the ESP32's IP is reachable).
